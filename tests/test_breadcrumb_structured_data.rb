@@ -9,7 +9,7 @@ require "uri"
 class BreadcrumbStructuredDataTest < Minitest::Test
   LIST = '.breadcrumbs__list[itemtype="https://schema.org/BreadcrumbList"]'
   ITEM = '[itemprop="itemListElement"]'
-  ROOT = "https://example.org/docs".freeze
+  ROOT = "https://example.org/docs"
 
   def test_post_with_category_archive
     trail = breadcrumb(archive: true)
@@ -62,10 +62,11 @@ class BreadcrumbStructuredDataTest < Minitest::Test
                    collections: { "research" => { "output" => true, "permalink" => "/research/:name/" } }) do |source|
       source.theme("_includes/components/breadcrumbs.html", "_data/i18n")
       source.layout("breadcrumb", "{% include components/breadcrumbs.html %}{{ content }}")
-      source.post("2024-01-01-example", "Body.", {
+      front = {
         "layout" => "breadcrumb", "title" => "Example post",
         "categories" => ["statistics"], "permalink" => "/example/"
-      })
+      }
+      source.post("2024-01-01-example", "Body.", front)
       source.document("research", "note", "Body.", { "layout" => "breadcrumb", "title" => "Research note" })
       if archive
         source.page("categories/index.html", "Categories.", { "title" => "Categories", "permalink" => "/categories/" })
