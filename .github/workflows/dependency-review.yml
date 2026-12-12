@@ -34,7 +34,11 @@ jobs:
         uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
         with:
           fail-on-severity: moderate
-          deny-licenses: GPL-2.0, GPL-3.0
+          # Explicit SPDX allowlist: preserve existing permitted license families.
+          # New or unidentified licenses require maintainer review; do not bypass the check.
+          # MPL-2.0 is already used by axe-core and lightningcss.
+          # Dual-licensed dependencies can qualify through an allowed license (e.g. MIT).
+          allow-licenses: 0BSD, Apache-2.0, BlueOak-1.0.0, BSD-2-Clause, BSD-3-Clause, CC0-1.0, ISC, MIT, MIT-0, MPL-2.0, PSF-2.0, Ruby
           comment-summary-in-pr: always
 
   npm-audit:
