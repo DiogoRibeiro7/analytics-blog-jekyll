@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.1] - 2026-12-12
+
+### Fixed
+
+- Emit valid breadcrumb structured data: absolute navigation URLs, a name-only current-page item, and consecutive positions even when a category archive or collection link is absent. Preserve the visible category label and add rendered regression tests (#445).
+- Declare `bigdecimal` as a runtime dependency so Liquid loads correctly on Ruby 3.4 (#445).
+
+### Changed
+
+- Replace the deprecated dependency-review license denylist with an explicit SPDX allowlist while retaining the security severity threshold (#446).
+- Refresh the test coverage roadmap and Phase 7 priorities (#427).
+
 ## [0.11.0] - 2026-10-04
 
 ### Upgrading from 0.10.x
