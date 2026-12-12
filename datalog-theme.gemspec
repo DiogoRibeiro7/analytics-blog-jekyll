@@ -80,6 +80,8 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency "loofah", "~> 2.19"
   spec.add_runtime_dependency "nokogiri", "~> 1.15"
   spec.add_runtime_dependency "logger", "~> 1.6"
+  # Liquid 4 requires bigdecimal, which is no longer a default gem in Ruby 3.4.
+  spec.add_runtime_dependency "bigdecimal", "~> 3.1"
   spec.add_runtime_dependency "thor", "~> 1.3"
   # googleauth, with the Google Cloud gems it brings, is needed only by the
   # analytics dashboard with a GA4 property configured, and such a site adds it
