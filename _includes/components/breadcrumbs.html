@@ -13,7 +13,7 @@ Parameters:
   <ol class="breadcrumbs__list" itemscope itemtype="https://schema.org/BreadcrumbList">
     {%- comment -%} Home link {%- endcomment -%}
     <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-      <a href="{{ '/' | relative_url }}" class="breadcrumbs__link" itemprop="item">
+      <a href="{{ '/' | absolute_url | escape }}" class="breadcrumbs__link" itemprop="item">
         <span itemprop="name">{% t 'breadcrumbs.home' %}</span>
       </a>
       <meta itemprop="position" content="1" />
@@ -26,7 +26,7 @@ Parameters:
       {%- case page.collection -%}
         {%- when 'posts' -%}
           <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-            <a href="{{ '/blog' | relative_url }}" class="breadcrumbs__link" itemprop="item">
+            <a href="{{ '/blog/' | absolute_url | escape }}" class="breadcrumbs__link" itemprop="item">
               <span itemprop="name">{% t 'breadcrumbs.blog' %}</span>
             </a>
             <meta itemprop="position" content="{{ position }}" />
@@ -34,7 +34,7 @@ Parameters:
           </li>
         {%- when 'portfolio' -%}
           <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-            <a href="{{ '/portfolio' | relative_url }}" class="breadcrumbs__link" itemprop="item">
+            <a href="{{ '/portfolio/' | absolute_url | escape }}" class="breadcrumbs__link" itemprop="item">
               <span itemprop="name">{% t 'breadcrumbs.portfolio' %}</span>
             </a>
             <meta itemprop="position" content="{{ position }}" />
@@ -42,7 +42,7 @@ Parameters:
           </li>
         {%- when 'datasets' -%}
           <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-            <a href="{{ '/datasets' | relative_url }}" class="breadcrumbs__link" itemprop="item">
+            <a href="{{ '/datasets/' | absolute_url | escape }}" class="breadcrumbs__link" itemprop="item">
               <span itemprop="name">{% t 'breadcrumbs.datasets' %}</span>
             </a>
             <meta itemprop="position" content="{{ position }}" />
@@ -50,14 +50,16 @@ Parameters:
           </li>
         {%- when 'notebooks' -%}
           <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-            <a href="{{ '/notebooks' | relative_url }}" class="breadcrumbs__link" itemprop="item">
+            <a href="{{ '/notebooks/' | absolute_url | escape }}" class="breadcrumbs__link" itemprop="item">
               <span itemprop="name">{% t 'breadcrumbs.notebooks' %}</span>
             </a>
             <meta itemprop="position" content="{{ position }}" />
             <span class="breadcrumbs__separator" aria-hidden="true">{{ separator }}</span>
           </li>
       {%- endcase -%}
-      {%- assign position = position | plus: 1 -%}
+      {%- if page.collection == 'posts' or page.collection == 'portfolio' or page.collection == 'datasets' or page.collection == 'notebooks' -%}
+        {%- assign position = position | plus: 1 -%}
+      {%- endif -%}
     {%- endif -%}
 
     {%- comment -%} Category (if exists) {%- endcomment -%}
@@ -67,23 +69,30 @@ Parameters:
       {%- assign category_archive_path = site.category_archive.path | default: '/categories/' -%}
       {%- assign category_archive_page = site.pages | where: 'url', category_archive_path | first -%}
       {%- unless position -%}{%- assign position = 2 -%}{%- endunless -%}
-      <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
-        {% if category_archive_page %}<a href="{{ category_archive_path | append: '#' | append: category_slug | relative_url }}" class="breadcrumbs__link" itemprop="item">{% endif %}
-          <span itemprop="name">{{ main_category | escape }}</span>
-        {% if category_archive_page %}</a>{% endif %}
-        <meta itemprop="position" content="{{ position }}" />
-        <span class="breadcrumbs__separator" aria-hidden="true">{{ separator }}</span>
-      </li>
-      {%- assign position = position | plus: 1 -%}
+      {%- comment -%} A category without an archive is only a visual label, not a navigable ListItem. {%- endcomment -%}
+      {%- if category_archive_page -%}
+        <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <a href="{{ category_archive_path | absolute_url | append: '#' | append: category_slug | escape }}" class="breadcrumbs__link" itemprop="item">
+            <span itemprop="name">{{ main_category | escape }}</span>
+          </a>
+          <meta itemprop="position" content="{{ position }}" />
+          <span class="breadcrumbs__separator" aria-hidden="true">{{ separator }}</span>
+        </li>
+        {%- assign position = position | plus: 1 -%}
+      {%- else -%}
+        <li class="breadcrumbs__item">
+          <span>{{ main_category | escape }}</span>
+          <span class="breadcrumbs__separator" aria-hidden="true">{{ separator }}</span>
+        </li>
+      {%- endif -%}
     {%- endif -%}
 
     {%- comment -%} Current page {%- endcomment -%}
     {%- if show_current -%}
       {%- unless position -%}{%- assign position = 2 -%}{%- endunless -%}
       <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem" aria-current="page">
-        <span class="breadcrumbs__current" itemprop="item">
-          <span itemprop="name">{{ page.title | truncate: 50 | escape }}</span>
-        </span>
+        {%- comment -%} The last ListItem may omit item; a text span is not a URL. {%- endcomment -%}
+        <span class="breadcrumbs__current" itemprop="name">{{ page.title | truncate: 50 | escape }}</span>
         <meta itemprop="position" content="{{ position }}" />
       </li>
     {%- endif -%}
